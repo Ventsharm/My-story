@@ -1,70 +1,64 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>My Story | Ventsharm</title><style>*{box-sizing:border-box}body{margin:0;padding:30px 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#faf8fc;color:#3d3742;line-height:1.75}.vs-wrap{width:min(100%,720px);margin:auto}.vs-card{background:#fff;border:1px solid #eee8f2;border-radius:24px;padding:30px;box-shadow:0 8px 28px rgba(75,55,90,.08)}.vs-title{text-align:center;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid #eee8f2}.vs-title h1{margin:0 0 6px;font-size:30px;color:#5f4a70}.vs-title p{margin:0;color:#807587;font-size:16px}.vs-card p{margin:0 0 22px}.vs-card p:last-child{margin-bottom:0}.vs-card strong{color:#75518e}.vs-card a{color:#75518e;font-weight:700;text-decoration:underline;text-decoration-color:#d9c6e6;text-underline-offset:3px}.vs-story-image{margin:25px 0;text-align:center}.vs-story-image img{display:block;width:100%;max-width:600px;height:auto;margin:0 auto;border-radius:20px;box-shadow:0 6px 20px rgba(75,55,90,.12)}.vs-ending{margin-top:28px!important;padding-top:24px;border-top:1px solid #eee8f2;text-align:center;color:#624c73}@media(max-width:600px){body{padding:20px 12px}.vs-card{padding:24px 22px;border-radius:20px}.vs-title h1{font-size:27px}}</style></head><body><main class="vs-wrap"><article class="vs-card"><div class="vs-title"><h1>💜 My Story</h1><p>A little more about the person behind everything I do.</p></div><p>Hi, I'm a mum of two, I have a boy and a girl — and I am from East Sussex. I wanted to create this page to share a little more about the person behind everything I do and some of the challenges I'm facing in my life.</p><div class="vs-story-image"><img width="1402" height="1122" src="image62.png" alt="My Story"></div><p>Mental health is a big part of my story. I live with <strong>OCD</strong>, which is the condition I struggle with the most, as well as <strong>autism, an anxiety disorder and depression</strong>.</p><p>My OCD can be incredibly difficult to live with and isn't always understood by people who haven't experienced it. I've written more about OCD and my own understanding of it <a href="https://www.ventsharmblogs.co.uk/2021/01/what-is-pocd.html">here</a>.</p><p>Alongside my mental health, I also live with <strong>type 2 diabetes and an underactive thyroid</strong>, so life can sometimes feel like there is quite a lot to manage at once.</p><p>I'm also a mum, which is one of the biggest parts of my life. My daughter has autism, and my son suffers from extreme eczema. Like any mum, I want to do everything I can for my children while navigating the challenges that come with looking after a family.</p><p>Despite everything, I'm someone who <strong>loves learning</strong>. I'm especially interested in technical things, and there's something incredibly satisfying about figuring out how something works. Even better, I love taking what I've learnt and teaching it to somebody else. 💜</p><p>Financially, things aren't easy for me at the moment. The rising cost of living has contributed to me getting into debt, and I'm trying to gradually work my way out of it.</p><p>I'm currently reliant on benefits, but one of my biggest goals is to <strong>slowly build ways of earning my own money so that I can become less dependent on them</strong>.</p><p>I'm not there yet. In truth, I'm not doing particularly well at the moment — but <strong>I am trying</strong>.</p><p>I'm learning, creating and looking for ways to build something for myself and my family, even when my mental health makes that much harder.</p><p>If you've found this page because you've followed something I've created, read something I've written, or simply wanted to know more about me, thank you for taking the time to read my story. 🫶</p><p>And if you ever choose to support me or donate, please know that it's genuinely appreciated. It helps me work towards getting out of debt, supporting my family and, hopefully, creating a future where I can rely more on the things I build and create.</p><p>But there's absolutely no pressure to donate. Even reading my story, sharing my work, or sticking around to see what I create next means a lot.</p><p class="vs-ending"><strong>This is only one part of my story — and I'm still writing the rest. 💜</strong></p></article><footer style="text-align:center;margin-top:24px;color:#6a6172;font-size:14px"><p>©️ 2026 Ventsharm</p></footer></main><script>
 (() => {
-  function revealPhoto(photo, source = photo) {
+  function revealPhoto(photo, source = photo, preview) {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches || !motion.addEventListener || !photo.animate || !window.IntersectionObserver ||
-        !window.ResizeObserver || !CSS.supports('clip-path','circle(0% at center)')) return;
-
-    const closed = {clipPath:'circle(0% at center)'};
-    const cover = photo.animate([closed,closed], {duration:1,fill:'both'});
-    const ring = document.createElement('span');
-    ring.setAttribute('aria-hidden','true');
-    ring.style.cssText = 'position:absolute;pointer-events:none;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2px solid #93757542;border-top-color:#865358;z-index:1';
-    const parent = photo.parentElement;
-    if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
-    parent.append(ring);
-    ring.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:800,iterations:Infinity});
-    function position() {
-      ring.hidden = !photo.offsetWidth || !photo.offsetHeight;
-      ring.style.left = photo.offsetLeft + photo.offsetWidth / 2 - 17 + 'px';
-      ring.style.top = photo.offsetTop + photo.offsetHeight / 2 - 17 + 'px';
-    }
-    const resize = new ResizeObserver(position);
-    resize.observe(photo);
-    resize.observe(parent);
-    position();
-
-    let timer;
-    let started = null;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        observer.disconnect();
-        started = performance.now();
-        ready();
+    if (source.complete || motion.matches || !photo.animate ||
+        !motion.addEventListener || !CSS.supports('clip-path','circle(0% at center)')) return;
+  
+    let observer;
+    let animation;
+    const originalBackground = photo.style.backgroundImage;
+    const originalSize = photo.style.backgroundSize;
+    function finish() {
+      observer?.disconnect();
+      animation?.cancel();
+      if (preview && animation) {
+        photo.style.backgroundImage = originalBackground;
+        photo.style.backgroundSize = originalSize;
       }
-    });
-    function stop() {
-      clearTimeout(timer);
-      observer.disconnect();
-      resize.disconnect();
-      ring.remove();
-      cover.cancel();
-      source.removeEventListener('load',ready);
-      source.removeEventListener('error',stop);
-      motion.removeEventListener('change',stop);
+      source.removeEventListener('load', finish);
+      source.removeEventListener('error', finish);
+      motion.removeEventListener('change', finish);
     }
-    function ready() {
-      if (started === null || !source.complete) return;
-      if (!source.naturalWidth) return stop();
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        stop();
-        photo.animate([
-          {clipPath:'circle(0% at center)'},
-          {clipPath:'circle(7% at center)',offset:.13},
-          {clipPath:'circle(71% at center)'}
-        ],{duration:1250,easing:'cubic-bezier(.36,.04,.2,1)'});
-      },Math.max(0,550 - (performance.now() - started)));
+    function start() {
+      if (source.complete) return finish();
+      if (preview) {
+        const miniature = 'url(data:image/webp;base64,' + preview + ')';
+        if (photo === source) {
+          photo.style.backgroundImage = miniature;
+          photo.style.backgroundSize = '100% 100%';
+        } else {
+          photo.style.backgroundImage = getComputedStyle(photo).backgroundImage + ', ' + miniature;
+        }
+      }
+      // Let the native load event uncover the last corners immediately.
+      animation = photo.animate([
+        {clipPath:'circle(5% at center)'},
+        {clipPath:'circle(44% at center)', offset:0.35},
+        {clipPath:'circle(69% at center)'}
+      ], {duration:3400, easing:'ease-out', fill:'both'});
     }
-    observer.observe(photo);
-    source.addEventListener('load',ready);
-    source.addEventListener('error',stop);
-    motion.addEventListener('change',stop);
-    if (source.complete && !source.naturalWidth) stop();
-    return stop;
+    source.addEventListener('load', finish);
+    source.addEventListener('error', finish);
+    motion.addEventListener('change', finish);
+    if (source.loading === 'lazy' && window.IntersectionObserver) {
+      observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        source.loading = 'eager';
+        start();
+      });
+      observer.observe(photo);
+    } else {
+      start();
+    }
+    return finish;
   }
 
-  document.querySelectorAll('.vs-story-image img').forEach(photo => revealPhoto(photo));
+  const previews = [
+    "UklGRjQEAABXRUJQVlA4ICgEAADwEQCdASpAADMAPqFAlkkmI6IhM/s6qMAUCWQAsv+EUSu4hnWamY1PdElw4bZ2OJKci5Nk4srzeSbcW1jpytnu4elWLbKkyhIHbZIW/jafYTYroVDmvDdtoVJ9aWE5SxSTyZfx24/XQXjOSHnbjpTMlxPiMA3szz2v1mf6EJSBgd1d9qxS6wdoTG4xj7igBnLGs9+OS8NhgAD+73T5BosLVvc1RMDKQyS1PTB3q8PDh/U5U6Nt7CMbzG3T0KaHreepAJoDDbEVYt0BeqhgdlwFzJZanvkmgPJ6U2blFjysvbU29QLjgKN7MRLCxvDf8Iov6BZbFM0gN2vkV29jp9TEgvSLQ6gQZszmcaenhU/cXopP+nRSO/b26ch/kMYMVOAvJ6MHSHvko2t8X5HLnXKWQTC04QYBU57X5pe6OjInqkinpqaX0zC3Z5vwtoJaje1qY55uvp2xgIcS/E/KLQbrC0Q62tBfHuMIl277aptOgjHdJiwPeUZeLeSSARdzjD14qgfDGU4mXQ1kilO27/mJs0QNwxtXs2Pl/sdoHLmaWAI0GH9ga20NTxfsMUzTQn02+nsZtjf4c133zmKzrGDq5ytLAqbEQPb89EEHyB5WmeDiYgog1552+FxYDgFoKwSWEAIIuEsvyA/mMZ4WLVRDfElUSqwImBapcoliYW6hx07b2Ehx3zkbv0JIFT0SGBWCjruHw7/B/1rsm62kPIf6RGVMUCoTb1Y/j16sND1U3rBT8iTiYA1QE3GHZBcLBrdMXNOJlLA4dQyfbwZ9I3Wc9KJD9SI/umR4GAuc/4wLsa2BcIhc/JNXB5y/74mTjMxq19fgLaj+XKAqAt5An1euJ2fqsCReh0q3tePfy3JQedP6bt6SCBikh8f7qo+0lU9Jql0/jD/+8aTvj3gdeCtlAwEgDlWniBAwmP5iksnqhixAxQnPI436cBojtuHrUfG4FP1OoB1wSFCxw5WpQdAgKvWKjmd8CnID55fRxc9ObhRerwZ2kxLJHMSASR+7NHBnMlpc/mPYosBLVM6LJ6zOif4g8ojPIZAdXByB0rP3QkX5FmcIgBbihob5pS6W0H5u73NrrQPhYyVUH2KPw9bpDb9q/izeA2zE0JRRVvN10ljVEuKsBNsEnVhiwhw8Vu41WdFnH4lzIZcKZw4OqdZuKkV3df/IueDn1bW8lVgtvjhV5Qha4hV18bJ9oSo61mYfbH+vXQkDECdJeG5aVxYOipkp/DG1oCYTp3PRvldakmDZqNM9QyXbnGa0vwudVEclzVzLToTzI+2vwU0aeycCbAwdDX+km9MvQwVcgDchPuPMgHz0Fzkn5pyHG2XyuWyB9tCXbLXBoH2wIJVnnKc8LVmQptsMzRHqReqfh51wdzostDh6m5oCmzUic9VJJ8PMdfV9xgAAAA=="
+];
+  document.querySelectorAll('.vs-story-image img').forEach((photo,index) => revealPhoto(photo,photo,previews[index]));
 })();
 </script>
 </body></html>
